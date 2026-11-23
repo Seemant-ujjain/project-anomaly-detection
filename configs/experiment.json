@@ -1,0 +1,47 @@
+{
+  "dataset": "original_elliptic",
+  "raw_data_dir": "data/raw/elliptic",
+  "seed": 42,
+  "time_split": {
+    "train": [
+      1,
+      29
+    ],
+    "validation": [
+      30,
+      39
+    ],
+    "test": [
+      40,
+      49
+    ]
+  },
+  "prediction_setting": "completed_snapshot",
+  "training_protocol": "all_training_transactions_without_labels",
+  "validation_protocol": "known_labels_for_model_and_threshold_selection",
+  "evaluation_protocol": "known_labels_only",
+  "feature_sets": [
+    "local_attributes",
+    "graph_structure",
+    "local_attributes_plus_graph_structure"
+  ],
+  "exclude_from_predictors": [
+    "transaction_id",
+    "time_step",
+    "class_label"
+  ],
+  "exclude_supplied_neighbor_aggregates_from_primary_comparison": true,
+  "graph_features": [
+    "in_degree",
+    "out_degree",
+    "pagerank",
+    "undirected_clustering"
+  ],
+  "models": [
+    "isolation_forest",
+    "local_outlier_factor",
+    "one_class_svm"
+  ],
+  "primary_metric": "average_precision",
+  "status": "initial_plan_pending_dataset_audit"
+}

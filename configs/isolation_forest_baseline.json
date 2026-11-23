@@ -1,0 +1,16 @@
+{
+  "n_estimators": [
+    100,
+    300
+  ],
+  "max_samples": [
+    256,
+    1024,
+    4096
+  ],
+  "n_jobs": 2,
+  "threshold_rule": "maximum_validation_f1",
+  "tie_break": "first_grid_candidate_for_AP; highest_threshold_for_F1",
+  "score": "negative_score_samples",
+  "preprocessing": "StandardScaler fitted only on training transactions"
+}
