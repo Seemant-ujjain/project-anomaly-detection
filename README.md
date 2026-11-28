@@ -2,12 +2,25 @@
 
 Statistical Learning Theory project investigating whether graph structural features improve anomaly detection on the original Elliptic Bitcoin transaction dataset.
 
-## Current progress
+## Project roadmap
 
-- Download and data audit, including distributions, correlations, extreme values, class differences, and temporal shifts.
-- Local-attribute Isolation Forest baseline with validation-based parameter and threshold selection.
-- Graph-feature extraction and LOF/One-Class SVM comparisons are planned, not yet implemented.
-- Held-out test performance has not been evaluated.
+**Research question:** Does adding graph structural information improve anomaly detection on Bitcoin transactions?
+
+| Step | Work | Status |
+|---|---|---|
+| 1. Obtain and audit the data | Understand the three files; inspect labels, distributions, correlations, extreme values, and temporal shifts. | Done |
+| 2. Establish an attribute-only baseline | Train Isolation Forest on local transaction attributes and evaluate on validation data. | Done |
+| 3. Extract graph features | Build one graph per time step; compute in-degree, out-degree, PageRank, and undirected clustering coefficient. | Next |
+| 4. Run the core comparisons | Compare Isolation Forest, LOF, and One-Class SVM with local attributes only, graph features only, and both combined: nine combinations. | Pending |
+| 5. Finalize and test | Tune on validation data, freeze model settings and thresholds, then evaluate selected models on the held-out test period. | Pending |
+| 6. Explain the findings | Compare average precision, precision, recall, F1, ROC-AUC, and runtime; examine which graph features help and where models fail. | Pending |
+| 7. Prepare the submission | Complete the report, figures, presentation, and reproducible GitHub code. | Pending |
+
+Throughout the experiments, train on earlier time steps and evaluate on later ones. Unknown labels remain separate and are excluded from labeled evaluation. The test period has not yet been evaluated.
+
+**Optional extension:** Add graph embeddings or a GNN after the core comparison is complete, if time permits. Report any supervised GNN separately because it uses labels during training.
+
+**Immediate next step:** Graph construction and structural-feature extraction.
 
 ## Setup
 
