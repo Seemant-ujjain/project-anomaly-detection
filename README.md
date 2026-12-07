@@ -40,6 +40,21 @@ Statistical Learning Theory project investigating whether graph information impr
 - **Embeddings + GB:** Supervised embedding pipelines did not beat the strong local-only GB reference. The reported depth-3 self-supervised hybrid achieved mean test F1 **0.6848**, versus **0.6752** for regularized local-only GB, but lower AP (**0.6406 vs 0.6506**). This hybrid was chosen for highest observed test F1; the later validation-selected depth-4 hybrid was essentially tied with local-only GB.
 - **Temporal weakness:** Performance deteriorated after timestamp 42. The reported self-supervised hybrid detected none of the 169 labeled illicit transactions in timestamps 43–49 in any of its three seeds. Graph information did not solve temporal generalization.
 
+## Contributions and comparison with prior studies
+
+- **Model-dependent graph benefits:** Paired comparisons across six families show that four structural features can substantially improve detection, particularly for Isolation Forest and SVM, while adding no benefit to the tested GB baseline.
+- **Representation comparison:** We distinguish supplied aggregates, structural features, neighbor summaries, and learned embeddings. More graph information or a more complex encoder did not consistently improve performance.
+- **Scoring and temporal diagnostics:** Training population and scoring direction matter; illicit transactions are not necessarily ranked as conventional outliers. Timestamp-wise analysis reveals failures hidden by pooled scores.
+- **Scope of contribution:** A reproducible empirical comparison and audit, not a new graph architecture or a claim of state-of-the-art performance. The small observed self-supervised hybrid F1 gain does not establish robust superiority over local-only GB.
+
+| Study | Main finding | Relationship to our results |
+|---|---|---|
+| **Weber et al. (2019) [1]** | Random Forest with all supplied features achieved illicit F1 **0.788**; adding GCN embeddings raised it to **0.796**. Performance deteriorated after timestamp 43. | We also found a strong tree-based baseline, limited hybrid gains, and late-period deterioration. Our structural-feature experiments additionally show substantial benefits for selected anomaly-detection pipelines. |
+| **Han et al. (2026) [2]** | FG-EGCN combines temporal graph evolution, a preserved-attribute branch, adaptive gating, and focal loss; reported F1 **0.774**, versus **0.692** for its EvolveGCN baseline. | Supports investigating how attributes and temporal graph information are combined. Our static encoders and downstream GB do not implement this architecture; its reported improvement is not something our experiments establish. |
+| **Our project** | Structural features improved F1 in five families; the reported self-supervised GCN + GB reached mean F1 **0.6848**, versus **0.6752** for local-only GB, but lower AP. | Graph information helps conditionally; robust detection in later timestamps remains unresolved. The reported hybrid choice is test-informed. |
+
+**Comparison limits:** Both papers use timestamps **1–34** for training/model selection and **35–49** for testing; ours uses **1–29**, **30–39**, and **40–49** respectively. Inputs, classifiers, tuning, and seed reporting differ, so these scores are contextual references, not a direct performance ranking. FG-EGCN was stronger than its compared graph baselines, not every method reported in that study.
+
 ## Evaluation and limitations
 
 - Train on **1–29**; later experiments use **30–34** for tuning and **35–39** for validation/configuration selection; test on **40–49**. Early experiments pooled validation timestamps 30–39.
@@ -81,7 +96,11 @@ git config filter.clean-notebook.clean 'python scripts/clean_notebook.py'
 git config filter.clean-notebook.required true
 ```
 
-## References
+## Dataset and related papers
 
-- Weber et al. (2019), [Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics](https://arxiv.org/abs/1908.02591).
-- Han et al. (2026), [Illicit Bitcoin transaction detection via feature-gated temporal graph learning](https://doi.org/10.1038/s41598-026-53783-y).
+- **Dataset:** [Elliptic Bitcoin transaction dataset — Kaggle](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set), containing transaction features, class labels, and directed edges. Notebook 01 downloads it using KaggleHub (`ellipticco/elliptic-data-set`).
+
+**Papers referenced in the comparison:**
+
+- [1] Weber et al. (2019), [Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics](https://arxiv.org/abs/1908.02591).
+- [2] Han et al. (2026), [Illicit Bitcoin transaction detection via feature-gated temporal graph learning](https://doi.org/10.1038/s41598-026-53783-y).
