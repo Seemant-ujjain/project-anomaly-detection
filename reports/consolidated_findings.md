@@ -1,5 +1,7 @@
 # Consolidated project findings: Elliptic anomaly detection
 
+**Figure update (6 December 2026):** Figure 01 now shows only stacked transaction counts and temporal split boundaries; the lower prevalence line chart has been removed. Figure 02 now has two panels: feature correlations and the top 10 local class differences. The former aggregate-feature ECDF panel has been removed. Temporal-shift figures are separate. [Jump to the current audit figure](#02_audit_evidence-representative-audit-findings).
+
 Prepared 4 December 2026 (America/Phoenix). **Working evidence document for the future report**, not the final submission. This is separate from the README and notebooks; no experiments were run for this consolidation.
 
 ## 1. Main research question and conclusions
@@ -233,6 +235,23 @@ Sources: [T1](#t1), [T2](#t2), [T3](#t3), [S5](#s5); [12_one_class_svm.ipynb](..
 10. No retained Random Forest experiment is part of this comparison. Isolation Forest is not Random Forest. Do not include planned or deleted work as completed evidence.
 11. The original paper's split/features and other publications' protocols can differ. External results need separate source verification and protocol matching before inclusion; this consolidation is grounded in local project evidence, not a literature review.
 
+### Comparison with the original Elliptic paper
+
+Comparison with Weber et al., *Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics* (2019). This is a comparison of findings, **not a matched benchmark or reproduction**.
+
+| Aspect | Original paper | Our project |
+|---|---|---|
+| Evaluation protocol | Train 1–34; test 35–49. | Train 1–29; tuning/selection 30–39; test 40–49. Repeated test inspection makes the study exploratory. |
+| Strong attribute-based baseline | Random Forest with all supplied features: illicit F1 **0.788**; GCN **0.628**, Skip-GCN **0.705**. | Regularized **Local-only GB**: F1 **0.6752**, AP **0.6506**; stronger than our supervised embedding pipelines. |
+| Tree classifier + embeddings | All-feature Random Forest + GCN: F1 **0.796**, versus **0.788** without embeddings. | **GB + self-supervised GCN**: mean F1 **0.6848**, AP **0.6406**. Observed F1 is higher than local-only GB, but AP is lower. |
+| Graph-derived attributes | Supplied neighborhood aggregates improved the tested attribute-based classifiers. | Four structural features improved F1 in five model families, but GB ignored them. Custom neighbor summaries did not improve the structural-feature pipelines. These representations differ from supplied aggregates. |
+| Temporal deterioration | Reports poor performance after timestamp 43, associated with a dark-market shutdown; repeatedly retrained Random Forest also struggled. | Selected self-supervised hybrid detected **0 of 169** known illicit transactions in 43–49 in each seed. Similar timing does not independently establish the cause. |
+| Feature definition | Local inputs include the timestamp; all-feature inputs add 72 supplied aggregates. | Retained local inputs are 93 attributes, excluding timestamp and ID; structural features and learned embeddings are separate additions. |
+
+**Interpretation:** Both studies find strong tree-based baselines and difficult temporal generalization. Our small observed hybrid F1 gain does not demonstrate superiority over the paper or a reliable improvement over local-only GB. The reported depth-3 hybrid was chosen for highest observed mean test F1 across configurations; its three-seed mean is not an ensemble or a best-seed result. The two embedding comparisons also differ in classifier, encoder objective, input features, and tuning history.
+
+Paper evidence: [Table 1 and experimental protocol](https://arxiv.org/html/1908.02591#S4), [feature definitions](https://arxiv.org/html/1908.02591#S2), and [discussion](https://arxiv.org/html/1908.02591#S5). Our evidence: [structural-feature comparisons](#5-graph-construction-and-feature-comparisons), [embedding results](#6-gnns-and-gb-embedding-experiments), and [temporal findings](#7-temporal-findings-the-persistent-limitation).
+
 ## 9. Suggested submission structure and remaining work
 
 **Report structure:** research question → dataset/audit → temporal protocol and training populations → attribute-only experiments → paired structural features → neighbor summaries → supervised/self-supervised embeddings → temporal failure analysis → limitations/conclusions.
@@ -369,3 +388,145 @@ The document is a readable consolidation, not a replacement for raw metrics or m
 
 - Earlier notebook/README status statements such as “not yet evaluated” may be historical and superseded by later cells. This document distinguishes those stages rather than rewriting the experiment history.
 - No README, notebook, model, source module or Git history was changed for this consolidation. No models were fitted and no new test evaluation was run.
+
+<!-- GENERATED_FIGURE_GALLERY -->
+
+## 11. Figures for the report (6 December 2026)
+
+Generated by [notebook 29](../notebooks/29_report_figures.ipynb) from saved histories, predictions and model artifacts. No training or threshold tuning was run. Seven main figures and ten additional figure exports are available; selected comparisons, candidates, and optional diagnostics are distinguished below. All exports are provided as 300-dpi PNG and vector PDF. These are report assets, not a drafted final report.
+
+### Main figures
+
+#### 01_dataset_temporal_split: Dataset coverage and temporal split
+
+![Dataset coverage and temporal split](figures/01_dataset_temporal_split.png)
+
+Stacked counts show known licit, known illicit, and unknown-label transactions at all 49 timestamps. Counts include all nodes; unknowns are not treated as licit. Dashed boundaries show the later experimental protocol: training 1–29, tuning 30–34, later validation/selection 35–39, and test 40–49. Early experiments pooled 30–39 for validation.
+
+[PDF](figures/01_dataset_temporal_split.pdf) · [PNG](figures/01_dataset_temporal_split.png)
+
+#### 02_audit_evidence: Representative audit findings
+
+![Representative audit findings](figures/02_audit_evidence.png)
+
+Correlation matrix is from the saved seeded training sample. The right panel ranks the top 10 of 93 local features by the saved training-set KS statistic comparing known licit and illicit transactions (unknown labels excluded). Larger KS indicates greater class-distribution separation, not predictive accuracy; these strongest differences are not representative of every feature. Temporal shift is presented separately in supplements A8–A10. No test observations enter this figure. These descriptive differences do not establish causality. Feature identities remain anonymized.
+
+[PDF](figures/02_audit_evidence.pdf) · [PNG](figures/02_audit_evidence.png)
+
+#### 03_methodology: Methodology overview
+
+![Methodology overview](figures/03_methodology.png)
+
+Conceptual diagram of the implemented comparisons. It summarizes the later split protocol, not a claim that every historical run used identical selection rules. Supervised GNNs use known labels for loss; self-supervised encoders use link reconstruction. All final GB classifiers use known training classes.
+
+[PDF](figures/03_methodology.pdf) · [PNG](figures/03_methodology.png)
+
+#### 04_structural_comparison: Local attributes versus local + structural features
+
+![Local attributes versus local + structural features](figures/04_structural_comparison.png)
+
+Within-family paired experiments. Annotations are absolute metric differences. Autoencoder large markers are means; small points retain all three seeds. Training populations and preprocessing differ across families. F1 gains do not necessarily imply AP gains.
+
+[PDF](figures/04_structural_comparison.pdf) · [PNG](figures/04_structural_comparison.png)
+
+#### 05_encoder_learning_curves: Training histories and validation selection metrics
+
+![Training histories and validation selection metrics](figures/05_encoder_learning_curves.png)
+
+Training loss and checkpoint-selection AP across epochs for all three seeds. The supervised GraphSAGE and directed GCN panels show illicit-detection AP on tuning timestamps 30–34. The self-supervised GCN panel shows link-prediction AP on balanced held-out links/non-links within training timestamps 1–29; this is a different task and its AP is not directly comparable with illicit-detection AP. Stars mark selected checkpoints and crosses mark final training epochs. These encoder histories do not show downstream GB or test performance. The same encoders are reused across later GB grids.
+
+[PDF](figures/05_encoder_learning_curves.pdf) · [PNG](figures/05_encoder_learning_curves.png)
+
+#### 06_pipeline_comparison_pr: GB/embedding comparison and precision–recall curves
+
+![GB/embedding comparison and precision–recall curves](figures/06_pipeline_comparison_pr.png)
+
+One configuration per GB pipeline is shown. Local-only GB uses the regularized configuration. At the requested reporting choice, self-supervised GCN + GB uses depth 3, learning rate 0.01, 400 iterations, minimum leaf size 200 and L2=10: the configuration with the highest observed mean test F1 (0.6848), rather than the later validation-selected depth-4 configuration. This configuration choice is test-informed and does not constitute independent holdout confirmation. Diamonds show means across seeds (one run for local-only GB); min–max bars describe seed variability, not confidence intervals, and no best seed is selected. PR curves show individual seeds from the same configurations with their frozen operating points; no thresholds are optimized here. Differences across pipelines include model settings and selection history.
+
+[PDF](figures/06_pipeline_comparison_pr.pdf) · [PNG](figures/06_pipeline_comparison_pr.png)
+
+#### 07_temporal_generalization: Per-timestamp detection and class support
+
+![Per-timestamp detection and class support](figures/07_temporal_generalization.png)
+
+Models match Figure 06: regularized local-only GB, IF with structural features, and the depth-3 self-supervised GCN + GB configuration selected for highest observed mean test F1. The latter reporting choice is test-informed. Bands show the three embedding seeds’ min–max, not confidence intervals. Shading marks descriptive period 43–49, chosen after observing temporal deterioration. Steps 45 and 46 have only 5 and 2 known illicit nodes. Curves are computed from saved predictions; all cutoffs remain fixed. These plots locate performance deterioration in time but do not establish its cause.
+
+[PDF](figures/07_temporal_generalization.pdf) · [PNG](figures/07_temporal_generalization.png)
+
+### Selected supplementary comparisons
+
+#### A1_validation_heatmaps: Validation hyperparameter grids
+
+![Validation hyperparameter grids](figures/A1_validation_heatmaps.png)
+
+The outlined cell is each grid’s validation-F1 winner. These are different sequential experiments, not a joint hyperparameter search; 35–39 is a selection set. Shared color limits support comparison. Outlines mark validation winners only. The depth-3 model used in Figures 06–07 was chosen for reporting by highest observed test F1; it is not the winner of the later depth-by-iterations validation grid.
+
+[PDF](figures/A1_validation_heatmaps.pdf) · [PNG](figures/A1_validation_heatmaps.png)
+
+#### A2_confusion_matrices: Test confusion matrices
+
+![Test confusion matrices](figures/A2_confusion_matrices.png)
+
+Configurations match Figures 06–07, including the test-informed choice of the depth-3 GB + self-supervised GCN model. Numbers are counts with row-normalized percentages. Each seed has its own panel; fractional mean confusion counts are avoided. The rare illicit class is visible despite high true-negative counts.
+
+[PDF](figures/A2_confusion_matrices.pdf) · [PNG](figures/A2_confusion_matrices.png)
+
+### Training-analysis candidate
+
+#### A5_gb_learning_curves: GB loss and AP versus boosting iteration
+
+![GB loss and AP versus boosting iteration](figures/A5_gb_learning_curves.png)
+
+Configurations match Figures 06–07, including the test-informed depth-3 hybrid choice. Staged predictions from saved 400-tree models reconstruct true training/tuning/later log loss and AP. Test is excluded. The hybrid panel shows fixed seed 42 for illustration, not a best-seed selection; main figures retain all seeds. Later 35–39 was used for model selection. No iteration or threshold is newly selected from these curves.
+
+[PDF](figures/A5_gb_learning_curves.pdf) · [PNG](figures/A5_gb_learning_curves.png)
+
+### Additional temporal-audit candidates
+
+#### A8_local_temporal_shift_heatmap: Temporal shift: all local features
+
+![Temporal shift: all local features](figures/A8_local_temporal_shift_heatmap.png)
+
+All 93 local features in original column order. Each cell is the two-sample Kolmogorov–Smirnov (KS) statistic between all transactions at that timestamp and all transactions in pooled training timestamps 1–29. Both distributions include licit, illicit and unknown-label transactions. Values range from 0 to 1; larger values indicate greater marginal distribution differences. The dashed boundary separates validation (30–39) and test (40–49). Test comparisons are descriptive only: they do not select features or tune models. Marginal shifts do not establish predictive importance or the cause of errors.
+
+[PDF](figures/A8_local_temporal_shift_heatmap.pdf) · [PNG](figures/A8_local_temporal_shift_heatmap.png)
+
+#### A9_local_temporal_shift_summary: Temporal shift: median and IQR
+
+![Temporal shift: median and IQR](figures/A9_local_temporal_shift_summary.png)
+
+Median and 25th–75th percentiles of the 93 feature-wise KS statistics at all timestamps 1–49, relative to the fixed pooled training distribution (1–29), using all transactions. Training timestamps contribute to their own reference distribution, so these overlapping comparisons describe within-training variation and may attenuate differences; validation and test timestamps do not overlap the reference. Dashed lines mark the train/validation and validation/test boundaries. KS is the maximum absolute gap between two empirical cumulative distribution functions, not a p-value or percentage of anomalous transactions. The band describes variation across features, not a confidence interval or uncertainty over model runs. The median summarizes typical marginal shift and can hide changes concentrated in a small subset of features. These descriptive test-period diagnostics do not change any model, threshold, or feature selection.
+
+[PDF](figures/A9_local_temporal_shift_summary.pdf) · [PNG](figures/A9_local_temporal_shift_summary.png)
+
+#### A10_all_feature_temporal_shift_summary: Temporal shift: local versus aggregate versus all features
+
+![Temporal shift: local versus aggregate versus all features](figures/A10_all_feature_temporal_shift_summary.png)
+
+Median and interquartile range (25th–75th percentiles) of feature-wise KS statistics at timestamps 1–49, shown separately for the 93 local features, 72 supplied aggregate features, and all 165 features. Each timestamp is compared with pooled training timestamps 1–29 using all transactions, including unknown labels. Training comparisons overlap the reference. The bands describe variation across features, not statistical confidence intervals. The combined panel weights every feature equally and can conceal differences between groups; correlated features are not independent evidence. These are descriptive comparisons, not feature selection or significance tests. Aggregate-feature shifts may help interpret the supplied data but cannot explain errors in models that never use those features. Test-period observations do not tune models.
+
+[PDF](figures/A10_all_feature_temporal_shift_summary.pdf) · [PNG](figures/A10_all_feature_temporal_shift_summary.png)
+
+### Neighbor-summary comparison (table replaces A4 chart)
+
+Test F1 at the tested within-family settings. Autoencoder values are three-seed means. These neighbor summaries differ from the 72 supplied aggregate features.
+
+| Model | Local + structural | Local + neighbor means | Local + structural + neighbor means |
+|---|---:|---:|---:|
+| Autoencoder | 0.5683 | 0.3123 | 0.3223 |
+| Gradient boosting | 0.6627 | 0.6623 | 0.6623 |
+| Isolation Forest | 0.6306 | 0.2661 | 0.1861 |
+| LOF | 0.1846 | 0.0448 | 0.0458 |
+| Logistic regression | 0.4537 | 0.3241 | 0.3095 |
+| SVM | 0.6067 | 0.2725 | 0.2712 |
+
+### Optional and supplementary-only diagnostics
+
+These exports are retained for reference, rather than embedded in the main report shortlist.
+
+- **Isolation Forest inverse ranking** — Optional: explains the licit-only reversed Isolation Forest approach. [PDF](figures/A3_if_score_reversal.pdf) · [PNG](figures/A3_if_score_reversal.png)
+- **Neighbor-summary comparison** — Archived chart: comparison is summarized in the table above. [PDF](figures/A4_neighbor_comparison.pdf) · [PNG](figures/A4_neighbor_comparison.png)
+- **Directed GCN early-stopping diagnostic** — Supplementary only: supervised direction-aware GCN early-stopping investigation. [PDF](figures/A6_early_stopping.pdf) · [PNG](figures/A6_early_stopping.png)
+- **Autoencoder monitoring curves** — Supplementary only: autoencoder monitoring history. [PDF](figures/A7_autoencoder_monitoring.pdf) · [PNG](figures/A7_autoencoder_monitoring.png)
+
+Detailed source paths and SHA-256 hashes: [figure manifest](figures/figure_manifest.json). Derived data: [GB learning curves](figures/gb_staged_learning_curves.csv) [temporal metrics](figures/temporal_plot_data.csv), [local-feature shift values](figures/local_temporal_shift.csv), and [shift summary](figures/local_temporal_shift_summary.csv). [All-feature shift values](figures/all_feature_temporal_shift.csv) and [group summaries](figures/all_feature_temporal_shift_summary.csv) are also saved. Source datasets/results remain local-only; exported figures can be shared with the report.

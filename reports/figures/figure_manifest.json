@@ -1,0 +1,233 @@
+{
+  "generated_date": "2026-12-06",
+  "generator": "notebooks/29_report_figures.ipynb",
+  "training_rerun": false,
+  "thresholds_retuned": false,
+  "formats": [
+    "PNG 300 dpi",
+    "PDF vector"
+  ],
+  "figures": [
+    {
+      "stem": "01_dataset_temporal_split",
+      "title": "Dataset coverage and temporal split",
+      "caption": "Stacked counts show known licit, known illicit, and unknown-label transactions at all 49 timestamps. Counts include all nodes; unknowns are not treated as licit. Dashed boundaries show the later experimental protocol: training 1\u201329, tuning 30\u201334, later validation/selection 35\u201339, and test 40\u201349. Early experiments pooled 30\u201339 for validation.",
+      "sources": [
+        "data/processed/audit/label_counts_by_time.csv"
+      ],
+      "main": true
+    },
+    {
+      "stem": "02_audit_evidence",
+      "title": "Representative audit findings",
+      "caption": "Correlation matrix is from the saved seeded training sample. The right panel ranks the top 10 of 93 local features by the saved training-set KS statistic comparing known licit and illicit transactions (unknown labels excluded). Larger KS indicates greater class-distribution separation, not predictive accuracy; these strongest differences are not representative of every feature. Temporal shift is presented separately in supplements A8\u2013A10. No test observations enter this figure. These descriptive differences do not establish causality. Feature identities remain anonymized.",
+      "sources": [
+        "data/processed/audit/exploration/training_spearman_correlation.csv",
+        "data/processed/audit/exploration/training_class_differences.csv"
+      ],
+      "main": true
+    },
+    {
+      "stem": "03_methodology",
+      "title": "Methodology overview",
+      "caption": "Conceptual diagram of the implemented comparisons. It summarizes the later split protocol, not a claim that every historical run used identical selection rules. Supervised GNNs use known labels for loss; self-supervised encoders use link reconstruction. All final GB classifiers use known training classes.",
+      "sources": [
+        "reports/consolidated_findings.md"
+      ],
+      "main": true
+    },
+    {
+      "stem": "04_structural_comparison",
+      "title": "Local attributes versus local + structural features",
+      "caption": "Within-family paired experiments. Annotations are absolute metric differences. Autoencoder large markers are means; small points retain all three seeds. Training populations and preprocessing differ across families. F1 gains do not necessarily imply AP gains.",
+      "sources": [
+        "results/metrics/graph_comparison_summary/all_test_runs.csv"
+      ],
+      "main": true
+    },
+    {
+      "stem": "05_encoder_learning_curves",
+      "title": "Training histories and validation selection metrics",
+      "caption": "Training loss and checkpoint-selection AP across epochs for all three seeds. The supervised GraphSAGE and directed GCN panels show illicit-detection AP on tuning timestamps 30\u201334. The self-supervised GCN panel shows link-prediction AP on balanced held-out links/non-links within training timestamps 1\u201329; this is a different task and its AP is not directly comparable with illicit-detection AP. Stars mark selected checkpoints and crosses mark final training epochs. These encoder histories do not show downstream GB or test performance. The same encoders are reused across later GB grids.",
+      "sources": [
+        "results/metrics/graphsage_mean_grid/training_history.csv",
+        "results/metrics/directed_gcn_grid/h16_d0.5/encoder/seed42_history.csv",
+        "results/metrics/directed_gcn_grid/h16_d0.5/encoder/seed7_history.csv",
+        "results/metrics/directed_gcn_grid/h16_d0.5/encoder/seed21_history.csv",
+        "results/metrics/self_supervised_gcn/seed42_history.csv",
+        "results/metrics/self_supervised_gcn/seed7_history.csv",
+        "results/metrics/self_supervised_gcn/seed21_history.csv"
+      ],
+      "main": true
+    },
+    {
+      "stem": "06_pipeline_comparison_pr",
+      "title": "GB/embedding comparison and precision\u2013recall curves",
+      "caption": "One configuration per GB pipeline is shown. Local-only GB uses the regularized configuration. At the requested reporting choice, self-supervised GCN + GB uses depth 3, learning rate 0.01, 400 iterations, minimum leaf size 200 and L2=10: the configuration with the highest observed mean test F1 (0.6848), rather than the later validation-selected depth-4 configuration. This configuration choice is test-informed and does not constitute independent holdout confirmation. Diamonds show means across seeds (one run for local-only GB); min\u2013max bars describe seed variability, not confidence intervals, and no best seed is selected. PR curves show individual seeds from the same configurations with their frozen operating points; no thresholds are optimized here. Differences across pipelines include model settings and selection history.",
+      "sources": [
+        "results/metrics/directed_gcn_gb_regularization_test/test_comparison.csv",
+        "results/metrics/gradient_boosted_trees_graphsage_test/test_comparison.csv",
+        "results/metrics/gradient_boosted_trees_gcn_test/test_comparison.csv",
+        "results/metrics/directed_gcn_gb_regularization_test/test_comparison.csv",
+        "results/metrics/self_supervised_gcn_gb_grid_test/test_comparison.csv",
+        "results/metrics/directed_gcn_gb_regularization_test/test_scores.csv",
+        "results/metrics/self_supervised_gcn_gb_grid_test/test_scores.csv",
+        "results/metrics/isolation_forest_graph_test/test_scores.csv"
+      ],
+      "main": true
+    },
+    {
+      "stem": "07_temporal_generalization",
+      "title": "Per-timestamp detection and class support",
+      "caption": "Models match Figure 06: regularized local-only GB, IF with structural features, and the depth-3 self-supervised GCN + GB configuration selected for highest observed mean test F1. The latter reporting choice is test-informed. Bands show the three embedding seeds\u2019 min\u2013max, not confidence intervals. Shading marks descriptive period 43\u201349, chosen after observing temporal deterioration. Steps 45 and 46 have only 5 and 2 known illicit nodes. Curves are computed from saved predictions; all cutoffs remain fixed. These plots locate performance deterioration in time but do not establish its cause.",
+      "sources": [
+        "results/metrics/directed_gcn_gb_regularization_test/test_scores.csv",
+        "results/metrics/isolation_forest_graph_test/test_scores.csv",
+        "results/metrics/self_supervised_gcn_gb_grid_test/test_scores.csv"
+      ],
+      "main": true
+    },
+    {
+      "stem": "A1_validation_heatmaps",
+      "title": "Validation hyperparameter grids",
+      "caption": "The outlined cell is each grid\u2019s validation-F1 winner. These are different sequential experiments, not a joint hyperparameter search; 35\u201339 is a selection set. Shared color limits support comparison. Outlines mark validation winners only. The depth-3 model used in Figures 06\u201307 was chosen for reporting by highest observed test F1; it is not the winner of the later depth-by-iterations validation grid.",
+      "sources": [
+        "results/metrics/self_supervised_gcn_gb_grid/validation_f1_grid.csv",
+        "results/metrics/self_supervised_gcn_gb_depth_iterations/validation_f1_grid.csv"
+      ],
+      "main": false
+    },
+    {
+      "stem": "A2_confusion_matrices",
+      "title": "Test confusion matrices",
+      "caption": "Configurations match Figures 06\u201307, including the test-informed choice of the depth-3 GB + self-supervised GCN model. Numbers are counts with row-normalized percentages. Each seed has its own panel; fractional mean confusion counts are avoided. The rare illicit class is visible despite high true-negative counts.",
+      "sources": [
+        "results/metrics/directed_gcn_gb_regularization_test/test_scores.csv",
+        "results/metrics/self_supervised_gcn_gb_grid_test/test_scores.csv"
+      ],
+      "main": false
+    },
+    {
+      "stem": "A3_if_score_reversal",
+      "title": "Isolation Forest inverse ranking",
+      "caption": "Same saved licit-only forest scores shown in opposite directions. Class histograms are separately density-normalized; they do not show class prevalence. This historical comparison used combined validation30\u201339. The reversed direction was chosen using labels and is not a strictly unsupervised pipeline.",
+      "sources": [
+        "results/metrics/isolation_forest_diagnostics/diagnostic_scores.csv"
+      ],
+      "main": false
+    },
+    {
+      "stem": "A4_neighbor_comparison",
+      "title": "Neighbor-summary comparison",
+      "caption": "Test F1 for fixed within-family settings. Neighbor features are186 direction-specific attribute means plus2 absence flags; they differ from the supplied72 aggregate attributes. Autoencoder values are three-seed means.",
+      "sources": [
+        "results/metrics/neighbor_comparison_summary/test_f1.csv"
+      ],
+      "main": false
+    },
+    {
+      "stem": "A5_gb_learning_curves",
+      "title": "GB loss and AP versus boosting iteration",
+      "caption": "Configurations match Figures 06\u201307, including the test-informed depth-3 hybrid choice. Staged predictions from saved 400-tree models reconstruct true training/tuning/later log loss and AP. Test is excluded. The hybrid panel shows fixed seed 42 for illustration, not a best-seed selection; main figures retain all seeds. Later 35\u201339 was used for model selection. No iteration or threshold is newly selected from these curves.",
+      "sources": [
+        "data/raw/elliptic/elliptic_txs_features.csv",
+        "data/raw/elliptic/elliptic_txs_classes.csv",
+        "data/processed/self_supervised_gcn_embeddings/seed42.npz",
+        "data/processed/audit/feature_groups.json",
+        "results/models/directed_gcn_gb_regularization/leaf200_l210/local_seed42.joblib",
+        "results/models/self_supervised_gcn_gb_grid/d3_lr0.01/seed42.joblib"
+      ],
+      "main": false
+    },
+    {
+      "stem": "A6_early_stopping",
+      "title": "Directed GCN early-stopping diagnostic",
+      "caption": "Histories match exactly up to each original stop. Minimum150 epochs/patience50 allowed two weak runs to recover, but later GB validation/test performance did not improve. These are the original32-dimensional/dropout0.3 encoders, not the subsequently selected16/0.5 architecture.",
+      "sources": [
+        "results/metrics/directed_gcn/training_history.csv",
+        "results/metrics/directed_gcn_stopping/training_history.csv"
+      ],
+      "main": false
+    },
+    {
+      "stem": "A7_autoencoder_monitoring",
+      "title": "Autoencoder monitoring curves",
+      "caption": "Only monitoring MSE is available in this saved graph-comparison history; no training-loss curve is invented. Stars mark minimum recorded monitoring error, not independently verified selected checkpoints. Local and local+graph reconstruct different input spaces, so loss magnitudes are not directly comparable as detection performance.",
+      "sources": [
+        "results/metrics/autoencoder_illicit_graph/training_history.csv"
+      ],
+      "main": false
+    },
+    {
+      "stem": "A8_local_temporal_shift_heatmap",
+      "title": "Temporal shift: all local features",
+      "caption": "All 93 local features in original column order. Each cell is the two-sample Kolmogorov\u2013Smirnov (KS) statistic between all transactions at that timestamp and all transactions in pooled training timestamps 1\u201329. Both distributions include licit, illicit and unknown-label transactions. Values range from 0 to 1; larger values indicate greater marginal distribution differences. The dashed boundary separates validation (30\u201339) and test (40\u201349). Test comparisons are descriptive only: they do not select features or tune models. Marginal shifts do not establish predictive importance or the cause of errors.",
+      "sources": [
+        "data/raw/elliptic/elliptic_txs_features.csv"
+      ],
+      "main": false
+    },
+    {
+      "stem": "A9_local_temporal_shift_summary",
+      "title": "Temporal shift: median and IQR",
+      "caption": "Median and 25th\u201375th percentiles of the 93 feature-wise KS statistics at all timestamps 1\u201349, relative to the fixed pooled training distribution (1\u201329), using all transactions. Training timestamps contribute to their own reference distribution, so these overlapping comparisons describe within-training variation and may attenuate differences; validation and test timestamps do not overlap the reference. Dashed lines mark the train/validation and validation/test boundaries. KS is the maximum absolute gap between two empirical cumulative distribution functions, not a p-value or percentage of anomalous transactions. The band describes variation across features, not a confidence interval or uncertainty over model runs. The median summarizes typical marginal shift and can hide changes concentrated in a small subset of features. These descriptive test-period diagnostics do not change any model, threshold, or feature selection.",
+      "sources": [
+        "data/raw/elliptic/elliptic_txs_features.csv"
+      ],
+      "main": false
+    },
+    {
+      "stem": "A10_all_feature_temporal_shift_summary",
+      "title": "Temporal shift: local versus aggregate versus all features",
+      "caption": "Median and interquartile range (25th\u201375th percentiles) of feature-wise KS statistics at timestamps 1\u201349, shown separately for the 93 local features, 72 supplied aggregate features, and all 165 features. Each timestamp is compared with pooled training timestamps 1\u201329 using all transactions, including unknown labels. Training comparisons overlap the reference. The bands describe variation across features, not statistical confidence intervals. The combined panel weights every feature equally and can conceal differences between groups; correlated features are not independent evidence. These are descriptive comparisons, not feature selection or significance tests. Aggregate-feature shifts may help interpret the supplied data but cannot explain errors in models that never use those features. Test-period observations do not tune models.",
+      "sources": [
+        "data/raw/elliptic/elliptic_txs_features.csv"
+      ],
+      "main": false
+    }
+  ],
+  "source_sha256": {
+    "results/metrics/directed_gcn_gb_regularization_test/test_scores.csv": "86f2078765f146e5b9149f3ad340875c9aaae91ec2e6e5b35aba34b5aae4e42c",
+    "results/metrics/self_supervised_gcn_gb_depth_iterations_test/test_scores.csv": "ecb0ef8bf40a2d5931ab668479702f9c8d69a6dc0cdea6a5ed38f79bc19c56e3",
+    "results/metrics/isolation_forest_graph_test/test_scores.csv": "5404cc72831ad1523eec3c9efefb6f8013c800095673c31c1f79bec18a24f8d9",
+    "data/processed/audit/label_counts_by_time.csv": "71bbd4fcfdffc6c6473633678ebfa697cee2bc215302788d3d787e35a6903dd9",
+    "data/processed/audit/exploration/training_spearman_correlation.csv": "4e4607a67dfde2a79cb6e0bf58d2a1a0d90f03ececa17bd4debddccd1852d564",
+    "data/raw/elliptic/elliptic_txs_features.csv": "fd7f83573443c9e302e371d3f110e3b6224160f5d1ed8a287757936127800ff0",
+    "data/raw/elliptic/elliptic_txs_classes.csv": "93e2e7b2405c735ba752bf6ba06b947561deddd1f5a8fc91e46f6a4c0e439493",
+    "reports/consolidated_findings.md": "f2bbd1806895f3007636f425b1d9a71b920054aa097a589b935d6a0b0f16b828",
+    "results/metrics/graph_comparison_summary/all_test_runs.csv": "7b1da70c29dd5f4804590436f337e405dcf128ed8e036343c77d36f763a4d6ce",
+    "results/metrics/graphsage_mean_grid/training_history.csv": "8873b4c1fc53d687850f49c48ad4b8bf58e9c2475751b4097b31bbf9a912747f",
+    "results/metrics/directed_gcn_grid/h16_d0.5/encoder/seed42_history.csv": "e2b052b18feffe590ad79da2412a1c0550b0d120967bc36023990fbf59fb8e5a",
+    "results/metrics/directed_gcn_grid/h16_d0.5/encoder/seed7_history.csv": "8af74e656b781d37a2fdb72988f327cb02591e92c4f866d17e00debb9ee9ab5e",
+    "results/metrics/directed_gcn_grid/h16_d0.5/encoder/seed21_history.csv": "725942f8c32cb8f65496f52d8abe571781c0cbcb1282d05687928b1620a793da",
+    "results/metrics/self_supervised_gcn/seed42_history.csv": "ed8598d14c09dce803c0b7c0ace37389d74af2ffc370d5f338f02d548289f0ee",
+    "results/metrics/self_supervised_gcn/seed7_history.csv": "6299e8925b0d3154a69eb14b7ce6b501d8740a00b6bcd844a37317e6e43016a3",
+    "results/metrics/self_supervised_gcn/seed21_history.csv": "c0654521df6569897e85b66ab338859d83b806ef61e2fd8bd15697ccdcc7a606",
+    "results/metrics/gradient_boosted_trees_graph_test/test_comparison.csv": "a14a53747c4d3b57292ddaab939a6bc7da3616de4d90975d85534e2d4a7dcd44",
+    "results/metrics/directed_gcn_gb_regularization_test/test_comparison.csv": "3c72d5874b5a64b2155de499d1f9255c667e44d0806f90587cc726b355703876",
+    "results/metrics/gradient_boosted_trees_graphsage_test/test_comparison.csv": "cb1e50faba0c815ecc8d6dc983a1228c96107a2e3954149285404cd7077b3cc8",
+    "results/metrics/gradient_boosted_trees_gcn_test/test_comparison.csv": "210a5e05c0c0a0fc71fb0a3e52dd192b9eef4ea48bb2feb7ae114f7c6331002e",
+    "results/metrics/self_supervised_gcn_gb_grid_test/test_comparison.csv": "4bc8251e2aa4bde914bb9c89a63218ed90c03a9bf44c259aaede59139416844f",
+    "results/metrics/self_supervised_gcn_gb_depth_iterations_test/test_comparison.csv": "be8e8362e1d3293392639f19d4d75ffc331322e952c3c9142ac1aba737157555",
+    "results/metrics/directed_gcn_grid/mean_comparison.csv": "48cce270df760bb8f14f2af8935bfae3a545512d6801e42a7684a7cdcf361cb7",
+    "results/metrics/self_supervised_gcn_gb_grid/validation_f1_grid.csv": "9e6c03f11878536cd30387e1415fc1cc3652cf02438bbb239c6071ec08ddb7fb",
+    "results/metrics/self_supervised_gcn_gb_depth_iterations/validation_f1_grid.csv": "dd435240069a3d08983c4b102a2f1ca251e78d00a2c24de182fe0eebe84271e6",
+    "results/metrics/isolation_forest_diagnostics/diagnostic_scores.csv": "785bd2ff508176a380d9e9e87ad2bac82543750b5b86351fe4a9dd4de61aeb95",
+    "results/metrics/neighbor_comparison_summary/test_f1.csv": "794cfbaecbeb057a2a697e3c1a664fb9d65cebc037241ec570361174445e197a",
+    "data/processed/audit/feature_groups.json": "60cc5e6b145197f42a15c92fed4bb9ab51e8562fc0120c553fde2808e5384b78",
+    "data/processed/self_supervised_gcn_embeddings/seed42.npz": "6f4fda2388ac32dc0cbe9578d23fabc55a994832bfd135b725960c2eb200afbd",
+    "results/models/directed_gcn_gb_regularization/leaf200_l210/local_seed42.joblib": "4c0b29558106f6db941d4727139eafeb454a945d760ab79b914bb64136af87bc",
+    "results/models/self_supervised_gcn_gb_depth_iterations/d4_it400/seed42.joblib": "793224963d27a7584b1602733caeaf56ec834a0cb745eb9114f8df6137e72d2c",
+    "results/metrics/directed_gcn/training_history.csv": "7bd76108e9a43c222adc8635279c446d4e4bd884803dab0e65dcd70c9da9cb39",
+    "results/metrics/directed_gcn_stopping/training_history.csv": "ead698fc55ce80cf9053537a00be43259c8b1c8b6e4c6714a940bd666d997333",
+    "results/metrics/autoencoder_illicit_graph/training_history.csv": "cfd0d3bc3e79711f140bc9453100ccd0ac323762c2ec2bbffe001d1c9d370263",
+    "data/processed/audit/exploration/training_class_differences.csv": "ca2a5b25bd45f992b64d5aaa24ff7cac16b083b42e44589b7e1a7ae1e3f71be0",
+    "results/metrics/self_supervised_gcn_gb_grid_test/test_scores.csv": "327b875f43b045645854f8d59d4a07c749cdb7d059ec6bbdf308638cd57985e5",
+    "results/models/self_supervised_gcn_gb_grid/d3_lr0.01/seed42.joblib": "2c4a9c76c5a243d352567e4b832948bd5ff6fd67e0550f99d02b4b89ada40a59"
+  },
+  "notes": [
+    "GNN validation loss unavailable; plot actual selection AP.",
+    "GB losses reconstructed from frozen staged predictions; no test in learning curves.",
+    "Seed spread is not confidence interval; no ensemble or best-seed selection."
+  ]
+}
